@@ -284,6 +284,15 @@ resource "aws_sagemaker_training_job" "sagemaker_training_jobs" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "vpc_config" {
     for_each = each.value.vpc_config != null ? each.value.vpc_config : []
     content {

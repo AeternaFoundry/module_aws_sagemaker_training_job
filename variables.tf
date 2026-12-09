@@ -138,6 +138,10 @@ Optional:
     - tensor_board_output_config (block):
         - local_path (optional)
         - s3_output_path (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
     - vpc_config (block):
         - security_group_ids (required)
         - subnets (required)
@@ -173,50 +177,20 @@ EOT
       })))
       training_input_mode = optional(string)
     })))
-    stopping_condition = optional(list(object({
-      max_pending_time_in_seconds = optional(number)
-      max_runtime_in_seconds      = optional(number)
-      max_wait_time_in_seconds    = optional(number)
+    checkpoint_config = optional(list(object({
+      local_path = optional(string)
+      s3_uri     = string
     })))
-    session_chaining_config = optional(list(object({
-      enable_session_tag_chaining = optional(bool)
-    })))
-    serverless_job_config = optional(list(object({
-      accept_eula             = optional(bool)
-      base_model_arn          = string
-      customization_technique = optional(string)
-      evaluation_type         = optional(string)
-      evaluator_arn           = optional(string)
-      job_type                = string
-      peft                    = optional(string)
-    })))
-    retry_strategy = optional(list(object({
-      maximum_retry_attempts = number
-    })))
-    resource_config = optional(list(object({
-      instance_count = optional(number)
-      instance_groups = optional(list(object({
-        instance_count      = optional(number)
-        instance_group_name = optional(string)
-        instance_type       = optional(string)
+    debug_hook_config = optional(list(object({
+      collection_configurations = optional(list(object({
+        collection_name       = optional(string)
+        collection_parameters = optional(map(string))
       })))
-      instance_placement_config = optional(list(object({
-        enable_multiple_jobs = optional(bool)
-        placement_specifications = optional(list(object({
-          instance_count  = optional(number)
-          ultra_server_id = optional(string)
-        })))
-      })))
-      instance_type                = optional(string)
-      keep_alive_period_in_seconds = optional(number)
-      training_plan_arn            = optional(string)
-      volume_kms_key_id            = optional(string)
-      volume_size_in_gb            = optional(number)
+      hook_parameters = optional(map(string))
+      local_path      = optional(string)
+      s3_output_path  = string
     })))
-    remote_debug_config = optional(list(object({
-      enable_remote_debug = optional(bool)
-    })))
-    profiler_rule_configurations = optional(list(object({
+    debug_rule_configurations = optional(list(object({
       instance_type           = optional(string)
       local_path              = optional(string)
       rule_configuration_name = string
@@ -225,25 +199,14 @@ EOT
       s3_output_path          = optional(string)
       volume_size_in_gb       = optional(number)
     })))
-    profiler_config = optional(list(object({
-      disable_profiler                   = optional(bool)
-      profiling_interval_in_milliseconds = optional(number)
-      profiling_parameters               = optional(map(string))
-      s3_output_path                     = optional(string)
+    experiment_config = optional(list(object({
+      experiment_name              = optional(string)
+      run_name                     = optional(string)
+      trial_component_display_name = optional(string)
+      trial_name                   = optional(string)
     })))
-    output_data_config = optional(list(object({
-      compression_type = optional(string)
-      kms_key_id       = optional(string)
-      s3_output_path   = string
-    })))
-    model_package_config = optional(list(object({
-      model_package_group_arn  = string
-      source_model_package_arn = optional(string)
-    })))
-    mlflow_config = optional(list(object({
-      mlflow_experiment_name = optional(string)
-      mlflow_resource_arn    = string
-      mlflow_run_name        = optional(string)
+    infra_check_config = optional(list(object({
+      enable_infra_check = optional(bool)
     })))
     input_data_config = optional(list(object({
       channel_name     = string
@@ -276,16 +239,27 @@ EOT
         seed = optional(number)
       })))
     })))
-    infra_check_config = optional(list(object({
-      enable_infra_check = optional(bool)
+    mlflow_config = optional(list(object({
+      mlflow_experiment_name = optional(string)
+      mlflow_resource_arn    = string
+      mlflow_run_name        = optional(string)
     })))
-    experiment_config = optional(list(object({
-      experiment_name              = optional(string)
-      run_name                     = optional(string)
-      trial_component_display_name = optional(string)
-      trial_name                   = optional(string)
+    model_package_config = optional(list(object({
+      model_package_group_arn  = string
+      source_model_package_arn = optional(string)
     })))
-    debug_rule_configurations = optional(list(object({
+    output_data_config = optional(list(object({
+      compression_type = optional(string)
+      kms_key_id       = optional(string)
+      s3_output_path   = string
+    })))
+    profiler_config = optional(list(object({
+      disable_profiler                   = optional(bool)
+      profiling_interval_in_milliseconds = optional(number)
+      profiling_parameters               = optional(map(string))
+      s3_output_path                     = optional(string)
+    })))
+    profiler_rule_configurations = optional(list(object({
       instance_type           = optional(string)
       local_path              = optional(string)
       rule_configuration_name = string
@@ -294,23 +268,58 @@ EOT
       s3_output_path          = optional(string)
       volume_size_in_gb       = optional(number)
     })))
-    debug_hook_config = optional(list(object({
-      collection_configurations = optional(list(object({
-        collection_name       = optional(string)
-        collection_parameters = optional(map(string))
-      })))
-      hook_parameters = optional(map(string))
-      local_path      = optional(string)
-      s3_output_path  = string
+    remote_debug_config = optional(list(object({
+      enable_remote_debug = optional(bool)
     })))
-    checkpoint_config = optional(list(object({
-      local_path = optional(string)
-      s3_uri     = string
+    resource_config = optional(list(object({
+      instance_count = optional(number)
+      instance_groups = optional(list(object({
+        instance_count      = optional(number)
+        instance_group_name = optional(string)
+        instance_type       = optional(string)
+      })))
+      instance_placement_config = optional(list(object({
+        enable_multiple_jobs = optional(bool)
+        placement_specifications = optional(list(object({
+          instance_count  = optional(number)
+          ultra_server_id = optional(string)
+        })))
+      })))
+      instance_type                = optional(string)
+      keep_alive_period_in_seconds = optional(number)
+      training_plan_arn            = optional(string)
+      volume_kms_key_id            = optional(string)
+      volume_size_in_gb            = optional(number)
+    })))
+    retry_strategy = optional(list(object({
+      maximum_retry_attempts = number
+    })))
+    serverless_job_config = optional(list(object({
+      accept_eula             = optional(bool)
+      base_model_arn          = string
+      customization_technique = optional(string)
+      evaluation_type         = optional(string)
+      evaluator_arn           = optional(string)
+      job_type                = string
+      peft                    = optional(string)
+    })))
+    session_chaining_config = optional(list(object({
+      enable_session_tag_chaining = optional(bool)
+    })))
+    stopping_condition = optional(list(object({
+      max_pending_time_in_seconds = optional(number)
+      max_runtime_in_seconds      = optional(number)
+      max_wait_time_in_seconds    = optional(number)
     })))
     tensor_board_output_config = optional(list(object({
       local_path     = optional(string)
       s3_output_path = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
     vpc_config = optional(list(object({
       security_group_ids = list(string)
       subnets            = list(string)
